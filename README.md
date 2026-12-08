@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo/findit-wordmark-white.png" alt="FindIt - Smart Lost & Found" width="520">
+</p>
+
 # FindIt - Smart Lost & Found System
 
 A desktop app for a whole city. Users report lost or found items. The system
