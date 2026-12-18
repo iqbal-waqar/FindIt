@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import mysql.connector  # noqa: E402
 
 from config.settings import settings  # noqa: E402
+from repositories.db_connection import connection_kwargs  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 
@@ -23,10 +24,7 @@ def _statements(sql_text):
 def main():
     seed = "--seed" in sys.argv
     print(f"Connecting to MySQL at {settings.db_host}:{settings.db_port} as {settings.db_user} ...")
-    connection = mysql.connector.connect(
-        host=settings.db_host, port=settings.db_port,
-        user=settings.db_user, password=settings.db_password,
-    )
+    connection = mysql.connector.connect(**connection_kwargs(with_database=False))
     cursor = connection.cursor()
     cursor.execute(
         f"CREATE DATABASE IF NOT EXISTS `{settings.db_name}` "

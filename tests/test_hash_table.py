@@ -29,7 +29,6 @@ def test_remove_and_contains():
 
 def test_collisions_are_chained():
     table = HashTable(capacity=8)
-    # Integer keys 0, 8, 16 all land in bucket 0 of an 8-bucket table
     for key in (0, 8, 16):
         table.put(key, f"value-{key}")
     assert table.longest_chain() == 3

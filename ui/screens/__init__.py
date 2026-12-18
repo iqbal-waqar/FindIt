@@ -6,7 +6,6 @@ from ui.screens.my_posts_screen import MyPostsScreen
 from ui.screens.post_item_screen import PostItemScreen
 from ui.screens.profile_screen import ProfileScreen
 
-# name used in app.navigate(...) -> screen class
 SCREENS = {
     "feed": FeedScreen,
     "post": PostItemScreen,

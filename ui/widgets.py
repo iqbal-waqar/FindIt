@@ -3,14 +3,45 @@
 All Flet styling lives here; screens only compose these helpers.
 """
 import asyncio
+from functools import lru_cache
 
 import flet as ft
 
+from config.settings import BASE_DIR
 from services import image_service
 from ui import theme as t
 
+LOGO_DIR = BASE_DIR / "assets" / "logo"
 
-# ---------- text ----------
+
+@lru_cache(maxsize=4)
+def logo_bytes(name="findit-mark.png"):
+    """PNG bytes of a logo file in assets/logo, or None if it is missing."""
+    path = LOGO_DIR / name
+    return path.read_bytes() if path.exists() else None
+
+
+def logo_mark(size=40, radius=None):
+    """The icon-only FindIt mark. Falls back to a teal icon box if the PNG is missing."""
+    data = logo_bytes("findit-mark.png")
+    if data:
+        return ft.Image(src=data, width=size, height=size, fit=ft.BoxFit.CONTAIN)
+    return ft.Container(
+        ft.Icon(ft.Icons.TRAVEL_EXPLORE, size=size * 0.55, color=t.ON_PRIMARY),
+        bgcolor=t.PRIMARY, width=size, height=size,
+        border_radius=radius if radius is not None else size * 0.3,
+        alignment=ft.Alignment.CENTER,
+    )
+
+
+def logo_full(width=200):
+    """The square logo with the name (white background)."""
+    data = logo_bytes("findit-logo.png")
+    if data:
+        return ft.Image(src=data, width=width, height=width, fit=ft.BoxFit.CONTAIN)
+    return logo_mark(width * 0.5)
+
+
 def text(value, size=14, weight=None, color=t.TEXT, **kwargs):
     return ft.Text(str(value), size=size, weight=weight, color=color, **kwargs)
 
@@ -33,12 +64,12 @@ def one_line(value, size=14, weight=None, color=t.TEXT):
 
 
 def page_header(title, subtitle, action=None):
-    left = ft.Column([heading(title), muted(subtitle, 14)], spacing=4, expand=True)
+    accent = ft.Container(width=34, height=4, bgcolor=t.PRIMARY, border_radius=2)
+    left = ft.Column([heading(title), accent, muted(subtitle, 14)], spacing=6, expand=True)
     return ft.Row([left] + ([action] if action else []),
                   vertical_alignment=ft.CrossAxisAlignment.CENTER)
 
 
-# ---------- inputs ----------
 def _input_border():
     return {
         ft.ControlState.DEFAULT: ft.OutlineInputBorder(
@@ -99,7 +130,6 @@ def labeled(label, control, hint=None):
                      horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
 
 
-# ---------- buttons ----------
 def _button_style(bg, fg, hover_bg, border_color=None):
     return ft.ButtonStyle(
         bgcolor={
@@ -143,7 +173,6 @@ def link_button(label, icon=None, on_click=None, color=t.PRIMARY):
     )
 
 
-# ---------- containers ----------
 def card(content, padding=22, **kwargs):
     return ft.Container(
         content=content,
@@ -224,20 +253,100 @@ def notice(message, kind="info", icon=None):
 
 
 def empty_state(icon, title, subtitle, action=None):
+    """Friendly placeholder: gradient badge on soft rings, inside a tinted panel."""
+    badge = ft.Container(
+        content=ft.Stack(
+            [
+                ft.Container(width=150, height=150, border_radius=75, left=0, top=0,
+                             bgcolor=ft.Colors.with_opacity(0.35, t.PRIMARY_SOFT)),
+                ft.Container(width=112, height=112, border_radius=56, left=19, top=19,
+                             bgcolor=ft.Colors.with_opacity(0.8, t.PRIMARY_SOFT)),
+                ft.Container(width=14, height=14, border_radius=7, left=118, top=26,
+                             bgcolor=t.ACCENT_BRIGHT),
+                ft.Container(width=8, height=8, border_radius=4, left=22, top=112,
+                             bgcolor=ft.Colors.with_opacity(0.6, t.ACCENT_BRIGHT)),
+                ft.Container(ft.Icon(icon, size=36, color=t.ON_PRIMARY), gradient=t.brand_gradient(),
+                             width=80, height=80, border_radius=26, alignment=ft.Alignment.CENTER,
+                             shadow=t.lifted_shadow(), left=35, top=35),
+            ]),
+        width=150, height=150,
+    )
     parts = [
-        ft.Container(ft.Icon(icon, size=34, color=t.PRIMARY), bgcolor=t.PRIMARY_SOFT,
-                     width=72, height=72, border_radius=36, alignment=ft.Alignment.CENTER),
-        text(title, 17, t.SEMI),
-        muted(subtitle, 13, text_align=ft.TextAlign.CENTER),
+        badge,
+        text(title, 19, t.BOLD),
+        ft.Container(muted(subtitle, 14, text_align=ft.TextAlign.CENTER), width=460),
     ]
     if action:
-        parts.append(ft.Container(action, padding=ft.Padding.only(top=6)))
+        parts.append(ft.Container(action, padding=ft.Padding.only(top=8)))
     return ft.Container(
-        content=ft.Column(parts, spacing=10, tight=True,
-                          horizontal_alignment=ft.CrossAxisAlignment.CENTER),
+        content=ft.Container(
+            content=ft.Column(parts, spacing=10, tight=True,
+                              horizontal_alignment=ft.CrossAxisAlignment.CENTER),
+            padding=ft.Padding.symmetric(horizontal=48, vertical=44),
+            border_radius=t.RADIUS + 6,
+            border=ft.Border.all(1, t.BORDER),
+            gradient=ft.LinearGradient(
+                begin=ft.Alignment.TOP_CENTER, end=ft.Alignment.BOTTOM_CENTER,
+                colors=[t.SURFACE, t.SURFACE_ALT]),
+            shadow=t.soft_shadow(),
+        ),
         alignment=ft.Alignment.CENTER,
-        padding=40,
+        padding=ft.Padding.symmetric(horizontal=20, vertical=24),
         expand=True,
+    )
+
+
+def stat_tile(value, label, icon, bg, fg, expand=True):
+    """Number + caption with a tinted icon box. Used for small summaries at the top of a page."""
+    return ft.Container(
+        content=ft.Row(
+            [ft.Container(ft.Icon(icon, size=22, color=fg), bgcolor=bg, width=46, height=46,
+                          border_radius=14, alignment=ft.Alignment.CENTER),
+             ft.Column([text(value, 24, t.BOLD), muted(label, 12)], spacing=0)],
+            spacing=14, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+        bgcolor=t.SURFACE, border=ft.Border.all(1, t.BORDER), border_radius=16,
+        padding=ft.Padding.symmetric(horizontal=16, vertical=14), expand=expand,
+        shadow=t.soft_shadow(),
+    )
+
+
+def section_title(number, title, hint=None):
+    """Numbered step heading used to break a long form into parts."""
+    parts = [text(title, 15, t.SEMI)]
+    if hint:
+        parts.append(muted(hint, 12))
+    return ft.Row(
+        [ft.Container(text(str(number), 13, t.BOLD, t.ON_PRIMARY), gradient=t.brand_gradient(),
+                      width=28, height=28, border_radius=9, alignment=ft.Alignment.CENTER),
+         ft.Column(parts, spacing=0, tight=True)],
+        spacing=12, vertical_alignment=ft.CrossAxisAlignment.CENTER,
+    )
+
+
+def step_strip(steps):
+    """Row of small 'how it works' cards. steps: list of (icon, title, caption)."""
+    cards = []
+    for index, (icon, title, caption) in enumerate(steps, start=1):
+        cards.append(ft.Container(
+            content=ft.Row(
+                [ft.Container(ft.Icon(icon, size=20, color=t.PRIMARY), bgcolor=t.PRIMARY_SOFT,
+                              width=42, height=42, border_radius=13, alignment=ft.Alignment.CENTER),
+                 ft.Column([text(f"{index}. {title}", 13, t.SEMI), muted(caption, 12)],
+                           spacing=1, expand=True)],
+                spacing=12, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+            bgcolor=t.SURFACE, border=ft.Border.all(1, t.BORDER), border_radius=14,
+            padding=ft.Padding.symmetric(horizontal=14, vertical=12), expand=True,
+        ))
+    return ft.Row(cards, spacing=12)
+
+
+def info_chip(icon, value, color=t.FAINT):
+    """Very small bordered chip for technical notes (e.g. hash-index timings)."""
+    return ft.Container(
+        content=ft.Row([ft.Icon(icon, size=13, color=color), text(value, 11, t.MEDIUM, color)],
+                       spacing=5, tight=True),
+        bgcolor=t.SURFACE, border=ft.Border.all(1, t.BORDER), border_radius=20,
+        padding=ft.Padding.symmetric(horizontal=10, vertical=4),
     )
 
 
@@ -257,7 +366,6 @@ def divider():
     return ft.Divider(height=1, thickness=1, color=t.BORDER)
 
 
-# ---------- photos ----------
 def photo(app, image_key, category, max_side=640, width=None, height=None, expand=None,
           radius=0, icon_size=42):
     """Category-tinted placeholder that swaps to the real photo once it is loaded
@@ -277,7 +385,7 @@ def photo(app, image_key, category, max_side=640, width=None, height=None, expan
         async def load():
             data = await asyncio.to_thread(image_service.get_image, image_key, max_side)
             if data:
-                holder.alignment = None          # let the image fill the box
+                holder.alignment = None
                 holder.content = ft.Image(src=data, fit=ft.BoxFit.COVER, gapless_playback=True)
                 app.page.update()
 

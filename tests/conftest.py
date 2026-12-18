@@ -9,7 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from models import AlertMatch, Claim, HistoryEvent, Item, LostAlert, User  # noqa: E402
+from models import AlertMatch, Claim, HistoryEvent, User  # noqa: E402
 
 
 class FakeDatabase:
@@ -27,7 +27,6 @@ class FakeDatabase:
         self._clock += timedelta(minutes=1)
         return self._clock
 
-    # users
     def upsert_on_login(self, uid, name, email, photo_url=""):
         self.users[uid] = User(uid, name, email, photo_url)
         return self.users[uid]
@@ -35,7 +34,6 @@ class FakeDatabase:
     def get_user(self, uid):
         return self.users.get(uid)
 
-    # items
     def _decorate(self, item):
         item = copy.copy(item)
         user = self.users[item.finder_uid]
@@ -67,7 +65,6 @@ class FakeDatabase:
     def delete_item(self, item_id):
         self.items.pop(item_id, None)
 
-    # claims
     def _claim_view(self, claim):
         claim = copy.copy(claim)
         claim.claimer_name = self.users[claim.claimer_uid].name
@@ -110,14 +107,12 @@ class FakeDatabase:
             if claim.item_id == item_id and claim.status == "accepted":
                 claim.status = "rejected"
 
-    # history
     def add_event(self, item_id, event_type, message):
         self.history.append(HistoryEvent(event_type, message, self._now(), len(self.history) + 1, item_id))
 
     def events_for(self, item_id):
         return [e for e in self.history if e.item_id == item_id]
 
-    # alerts
     def create_alert(self, alert):
         alert = copy.copy(alert)
         alert.alert_id = self._next("alert")

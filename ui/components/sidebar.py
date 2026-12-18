@@ -2,6 +2,7 @@
 import flet as ft
 
 from config.constants import APP_NAME, APP_TAGLINE
+from config.settings import settings
 from ui import theme as t
 from ui import widgets as w
 
@@ -18,8 +19,8 @@ NAV_ITEMS = [
 class Sidebar:
     def __init__(self, app):
         self.app = app
-        self._rows = {}       # key -> (container, icon, label)
-        self._badges = {}     # key -> badge container
+        self._rows = {}
+        self._badges = {}
         self.control = self._build()
 
     def _nav_row(self, key, label, icon):
@@ -35,6 +36,7 @@ class Sidebar:
             padding=ft.Padding.symmetric(horizontal=14, vertical=11),
             border_radius=12,
             ink=True,
+            animate=t.hover_animation(),
             on_click=lambda e: self.app.navigate(key),
         )
         self._rows[key] = (row, icon_control, label_control)
@@ -45,9 +47,7 @@ class Sidebar:
         user = self.app.user
         logo = ft.Row(
             [
-                ft.Container(ft.Icon(ft.Icons.TRAVEL_EXPLORE, size=22, color=t.ON_PRIMARY),
-                             bgcolor=t.PRIMARY, width=40, height=40, border_radius=12,
-                             alignment=ft.Alignment.CENTER),
+                w.logo_mark(42),
                 ft.Column([w.text(APP_NAME, 19, t.BOLD), w.muted(APP_TAGLINE, 11)], spacing=0),
             ],
             spacing=12,
@@ -71,6 +71,11 @@ class Sidebar:
             border_radius=14,
             border=ft.Border.all(1, t.BORDER),
         )
+        city = ft.Row(
+            [ft.Icon(ft.Icons.LOCATION_CITY, size=14, color=t.FAINT),
+             w.text(settings.city_name or "Your city", 12, t.MEDIUM, t.FAINT)],
+            spacing=6,
+        )
 
         nav = ft.Column([self._nav_row(*item) for item in NAV_ITEMS], spacing=4)
         return ft.Container(
@@ -83,6 +88,7 @@ class Sidebar:
                     ft.Container(logo, padding=ft.Padding.only(left=6, bottom=22)),
                     nav,
                     ft.Container(expand=True),
+                    ft.Container(city, padding=ft.Padding.only(left=8, bottom=10)),
                     account,
                 ],
                 spacing=0),

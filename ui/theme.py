@@ -1,26 +1,24 @@
 """Light theme: colours, font weights and per-category icons."""
 import flet as ft
 
-# Surfaces
 BG = "#F5F7F8"
 SURFACE = "#FFFFFF"
 SURFACE_ALT = "#F9FAFB"
 BORDER = "#E5E8EC"
 
-# Brand
 PRIMARY = "#0F766E"
 PRIMARY_DARK = "#0B5E58"
+PRIMARY_DEEP = "#074440"
 PRIMARY_SOFT = "#E3F3F0"
 ACCENT = "#B45309"
+ACCENT_BRIGHT = "#F59E0B"
 ACCENT_SOFT = "#FEF3D7"
 
-# Text
 TEXT = "#16202A"
 MUTED = "#66727F"
 FAINT = "#98A2AD"
 ON_PRIMARY = "#FFFFFF"
 
-# States
 SUCCESS = "#15803D"
 SUCCESS_SOFT = "#E3F6E8"
 DANGER = "#C81E1E"
@@ -35,7 +33,6 @@ BOLD = ft.FontWeight.W_700
 RADIUS = 16
 RADIUS_SMALL = 10
 
-# category -> (icon, soft background, icon colour)
 _CATEGORY_STYLES = {
     "Electronics": (ft.Icons.DEVICES_OTHER, "#E8EEF9", "#33539E"),
     "ID & Cards": (ft.Icons.BADGE_OUTLINED, "#E3F3F0", "#0F766E"),
@@ -55,14 +52,12 @@ def category_style(category):
     return _CATEGORY_STYLES.get(category, _DEFAULT_STYLE)
 
 
-# item status -> (label, background, text colour)
 STATUS_STYLES = {
     "available": ("Available", SUCCESS_SOFT, SUCCESS),
     "claimed": ("Claim accepted", ACCENT_SOFT, ACCENT),
     "returned": ("Returned", INFO_SOFT, INFO),
 }
 
-# claim status -> (label, background, text colour)
 CLAIM_STYLES = {
     "pending": ("Waiting for finder", ACCENT_SOFT, ACCENT),
     "accepted": ("Accepted", SUCCESS_SOFT, SUCCESS),
@@ -77,3 +72,35 @@ def soft_shadow():
         color=ft.Colors.with_opacity(0.05, "#0F172A"),
         offset=ft.Offset(0, 6),
     )
+
+
+def lifted_shadow():
+    """Stronger shadow used when a card is hovered."""
+    return ft.BoxShadow(
+        blur_radius=28,
+        spread_radius=0,
+        color=ft.Colors.with_opacity(0.14, "#0F172A"),
+        offset=ft.Offset(0, 12),
+    )
+
+
+def brand_gradient():
+    """Diagonal teal gradient, the same one used in the logo."""
+    return ft.LinearGradient(
+        begin=ft.Alignment.TOP_LEFT,
+        end=ft.Alignment.BOTTOM_RIGHT,
+        colors=[PRIMARY, PRIMARY_DEEP],
+    )
+
+
+def photo_overlay():
+    """Transparent-to-dark fade drawn over item photos so text stays readable."""
+    return ft.LinearGradient(
+        begin=ft.Alignment.TOP_CENTER,
+        end=ft.Alignment.BOTTOM_CENTER,
+        colors=[ft.Colors.with_opacity(0.0, "#000000"), ft.Colors.with_opacity(0.55, "#000000")],
+    )
+
+
+def hover_animation():
+    return ft.Animation(160, ft.AnimationCurve.EASE_OUT)

@@ -5,7 +5,7 @@ from utils import image_utils
 from utils.logger import get_logger
 
 log = get_logger("images")
-_memory = {}            # (key, max_side) -> bytes
+_memory = {}
 _MEMORY_LIMIT = 200
 
 

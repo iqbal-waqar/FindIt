@@ -17,7 +17,6 @@ class FindItApp:
     def __init__(self, page: ft.Page):
         self.page = page
         self.user = None
-        self.current = None
         self.sidebar = None
         self.root = ft.Container(expand=True, bgcolor=t.BG)
         self.content = ft.Container(
@@ -35,9 +34,14 @@ class FindItApp:
         page.window.height = 820
         page.window.min_width = 1080
         page.window.min_height = 700
+        icon_path = w.LOGO_DIR / "findit-mark.png"
+        if icon_path.exists():
+            try:
+                page.window.icon = str(icon_path)
+            except Exception:
+                pass
         page.add(self.root)
 
-    # ---------- helpers used by screens ----------
     async def io(self, function, *args):
         """Run blocking work (MySQL, S3, Firebase) off the UI loop."""
         return await asyncio.to_thread(function, *args)
@@ -83,13 +87,19 @@ class FindItApp:
         )
         self.open_dialog(dialog)
 
-    # ---------- start-up ----------
     def _show_full(self, control):
         self.root.content = control
         self.page.update()
 
     async def start(self):
-        self._show_full(w.loading("Connecting to the database..."))
+        self._show_full(ft.Container(
+            alignment=ft.Alignment.CENTER,
+            content=ft.Column(
+                [w.logo_full(180),
+                 ft.ProgressRing(width=26, height=26, stroke_width=3, color=t.PRIMARY),
+                 w.muted("Connecting to the database...")],
+                spacing=16, tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER),
+        ))
         try:
             user = await self.io(self._bootstrap)
         except Exception as error:
@@ -131,12 +141,10 @@ class FindItApp:
                 width=540, padding=30),
         ))
 
-    # ---------- signed-out / signed-in layouts ----------
     def show_login(self):
         from ui.screens.login_screen import LoginScreen
 
         self.user = None
-        self.current = None
         self._show_full(LoginScreen(self).build())
 
     def enter(self, user):
@@ -152,12 +160,10 @@ class FindItApp:
         await self.io(auth_service.logout)
         self.show_login()
 
-    # ---------- navigation ----------
     def navigate(self, name, **params):
         from ui.screens import SCREENS
 
         screen = SCREENS[name](self, **params)
-        self.current = screen
         self.sidebar.set_active(screen.nav_key)
         self.content.content = screen.build()
         self.page.update()

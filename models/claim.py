@@ -17,6 +17,9 @@ class Claim:
     claimer_phone: str = ""
     item_title: str = ""
     item_status: str = ""
+    item_category: str = ""
+    item_image_key: str = ""
+    item_location: str = ""
 
     @classmethod
     def from_row(cls, row):
@@ -32,4 +35,7 @@ class Claim:
             claimer_phone=row.get("claimer_phone") or "",
             item_title=row.get("item_title") or "",
             item_status=row.get("item_status") or "",
+            item_category=row.get("item_category") or "",
+            item_image_key=row.get("item_image_key") or "",
+            item_location=row.get("item_location") or "",
         )

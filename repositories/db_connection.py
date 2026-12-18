@@ -7,8 +7,27 @@ from config.settings import settings
 POOL_SIZE = 5
 _pool = None
 _pool_lock = threading.Lock()
-# The UI runs queries from background threads; never ask for more than POOL_SIZE at once.
 _slots = threading.BoundedSemaphore(POOL_SIZE)
+
+
+def connection_kwargs(with_database=True):
+    """Keyword arguments for mysql.connector, shared with database/setup_db.py."""
+    kwargs = dict(
+        host=settings.db_host,
+        port=settings.db_port,
+        user=settings.db_user,
+        password=settings.db_password,
+        charset="utf8mb4",
+        connection_timeout=10,
+    )
+    if with_database:
+        kwargs["database"] = settings.db_name
+    if settings.db_ssl:
+        kwargs["ssl_disabled"] = False
+        kwargs["ssl_verify_cert"] = True
+        if settings.db_ssl_ca:
+            kwargs["ssl_ca"] = settings.db_ssl_ca
+    return kwargs
 
 
 def _get_pool():
@@ -20,14 +39,8 @@ def _get_pool():
                 _pool = pooling.MySQLConnectionPool(
                     pool_name="findit_pool",
                     pool_size=POOL_SIZE,
-                    host=settings.db_host,
-                    port=settings.db_port,
-                    user=settings.db_user,
-                    password=settings.db_password,
-                    database=settings.db_name,
-                    charset="utf8mb4",
-                    connection_timeout=10,
                     autocommit=False,
+                    **connection_kwargs(),
                 )
     return _pool
 
@@ -49,7 +62,7 @@ def cursor(commit=False):
         finally:
             if cur is not None:
                 cur.close()
-            connection.close()      # returns the connection to the pool
+            connection.close()
 
 
 def test_connection():

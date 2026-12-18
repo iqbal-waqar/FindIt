@@ -19,8 +19,8 @@ class _Node:
 
 class Queue:
     def __init__(self):
-        self._front = None   # dequeue from here
-        self._rear = None    # enqueue here
+        self._front = None
+        self._rear = None
         self._size = 0
 
     def enqueue(self, data):

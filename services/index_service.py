@@ -36,7 +36,6 @@ class SearchIndex:
         self._lock = threading.RLock()
         self.loaded = False
 
-    # ---------- building ----------
     def _keys_for(self, item):
         keys = [keyword_key(word) for word in tokenize(item.search_text)]
         keys.append(category_key(item.category))
@@ -76,7 +75,6 @@ class SearchIndex:
                         self._index.remove(key)
             self._items.remove(item_id)
 
-    # ---------- reading ----------
     def get_item(self, item_id):
         with self._lock:
             return self._items.get(item_id)
@@ -91,7 +89,7 @@ class SearchIndex:
         lookups = 0
         with self._lock:
             words = tokenize(query)
-            scores = None                      # item_id -> number of matching words
+            scores = None
             if words:
                 scores = {}
                 for word in words:
@@ -141,10 +139,6 @@ class SearchIndex:
             for word in words:
                 ids |= set(self._index.get(keyword_key(word)) or [])
             return [self._items.get(i) for i in ids if self._items.get(i) is not None]
-
-    def stats(self):
-        with self._lock:
-            return {"items": self._items.stats(), "index": self._index.stats()}
 
 
 index = SearchIndex()

@@ -62,6 +62,6 @@ def phone_digits(text):
     plain = digits.lstrip("+")
     if len(plain) < 10 or len(plain) > 15 or not plain.isdigit():
         return ""
-    if plain.startswith("0") and len(plain) == 11:      # 03xx... -> 923xx...
+    if plain.startswith("0") and len(plain) == 11:
         plain = "92" + plain[1:]
     return plain

@@ -16,7 +16,6 @@ def test_search_uses_keywords_category_and_location(users, post):
     assert [i.item_id for i in results] == [wallet.item_id]
     assert info["lookups"] == 1
 
-    # "black" is in two items; "black charger" ranks the charger first (2 hits)
     results, _ = feed_service.search("black charger")
     assert [i.item_id for i in results] == [charger.item_id, wallet.item_id]
 
@@ -26,11 +25,9 @@ def test_search_uses_keywords_category_and_location(users, post):
     results, _ = feed_service.search("black", location="Shopping Mall")
     assert [i.item_id for i in results] == [charger.item_id]
 
-    # plural / case insensitive
     results, _ = feed_service.search("KEY")
     assert [i.item_id for i in results] == [keys.item_id]
 
-    # no filters = everything, newest first
     results, _ = feed_service.search()
     assert [i.item_id for i in results] == [keys.item_id, charger.item_id, wallet.item_id]
 
@@ -51,24 +48,23 @@ def test_validation_errors(users):
 def test_claim_queue_is_first_come_first_served(users, post, db):
     item = post(users["ali"], "Casio calculator", description="fx-991 grey")
 
-    with pytest.raises(ValidationError):                      # finder cannot claim own item
+    with pytest.raises(ValidationError):
         claim_service.submit_claim(users["ali"], item, "this is mine, grey casio")
-    with pytest.raises(ValidationError):                      # proof too short
+    with pytest.raises(ValidationError):
         claim_service.submit_claim(users["sara"], item, "mine")
 
     claim_service.submit_claim(users["sara"], item, "Grey Casio with my initials SN on the back")
     claim_service.submit_claim(users["omar"], item, "I lost my calculator at the mall yesterday")
-    with pytest.raises(ValidationError):                      # only one claim per user
+    with pytest.raises(ValidationError):
         claim_service.submit_claim(users["sara"], item, "Sending the same claim again here")
 
     queue = claim_service.get_claim_queue(item.item_id)
     assert len(queue) == 2
-    assert queue.peek().claimer_uid == "u-sara"               # Sara asked first
+    assert queue.peek().claimer_uid == "u-sara"
     assert index_service.index.get_item(item.item_id).pending_claims == 2
 
-    # Finder rejects Sara -> Omar moves to the front
     with pytest.raises(ValidationError):
-        claim_service.reject_claim(users["omar"], item, queue.peek())   # not the finder
+        claim_service.reject_claim(users["omar"], item, queue.peek())
     claim_service.reject_claim(users["ali"], item, queue.dequeue())
     queue = claim_service.get_claim_queue(item.item_id)
     assert len(queue) == 1 and queue.peek().claimer_uid == "u-omar"
@@ -80,7 +76,7 @@ def test_claim_queue_is_first_come_first_served(users, post, db):
     assert feed_service.search("casio", only_available=True)[0] == []
     assert len(feed_service.search("casio", only_available=False)[0]) == 1
 
-    with pytest.raises(ValidationError):                      # closed for new claims
+    with pytest.raises(ValidationError):
         claim_service.submit_claim(users["sara"], item, "Please, it really is my calculator")
 
     claim_service.mark_returned(users["ali"], item)
@@ -110,31 +106,27 @@ def test_accept_rejects_everyone_behind_and_reopen(users, post, db):
 
 
 def test_lost_alert_matches_existing_and_future_items(users, post, db):
-    # An item that is already in the feed when the alert is created
     old = post(users["ali"], "Black leather wallet", "Wallet & Money", "Restaurant / Cafe", "ID card inside")
     post(users["ali"], "Grey hoodie", "Clothing", "Cinema / Stadium / Event")
 
     alert, new_matches = alert_service.create_alert(
         users["sara"], "Lost my black wallet", "Wallet & Money", "Restaurant / Cafe", "leather, has my card")
     assert new_matches == 1
-    assert match_service.queue_size() == 0                    # queue fully processed
+    assert match_service.queue_size() == 0
     assert alert_service.unseen_count(users["sara"]) == 1
 
-    # A new found item posted later is matched through the queue as well
     new = post(users["omar"], "Brown wallet", "Wallet & Money", "Shopping Mall", "leather wallet with cash")
     listing = alert_service.my_alerts_with_matches(users["sara"])
     assert len(listing) == 1
     matched_ids = {m.item_id for m in listing[0][1]}
     assert matched_ids == {old.item_id, new.item_id}
     scores = {m.item_id: m.score for m in listing[0][1]}
-    assert scores[old.item_id] > scores[new.item_id]          # same place scores higher
-    assert alert_service.unseen_count(users["sara"]) == 0     # viewing marks them seen
+    assert scores[old.item_id] > scores[new.item_id]
+    assert alert_service.unseen_count(users["sara"]) == 0
 
-    # Your own found items never match your own alert
     post(users["sara"], "Black wallet", "Wallet & Money", "Restaurant / Cafe")
     assert len(db.matches) == 2
 
-    # Closed alerts stop matching
     alert_service.close_alert(users["sara"], db.alerts[alert.alert_id])
     post(users["ali"], "Another black leather wallet", "Wallet & Money", "Restaurant / Cafe")
     assert len(db.matches) == 2

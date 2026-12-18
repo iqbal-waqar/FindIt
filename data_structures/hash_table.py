@@ -30,7 +30,6 @@ class HashTable:
         self._buckets = [None] * self._capacity
         self._size = 0
 
-    # ---------- hashing ----------
     def _hash(self, key):
         """Polynomial rolling hash for strings; integers hash to themselves."""
         if isinstance(key, int):
@@ -40,7 +39,6 @@ class HashTable:
             h = (h * 31 + ord(ch)) & 0xFFFFFFFF
         return h % self._capacity
 
-    # ---------- core operations ----------
     def put(self, key, value):
         """Insert a new key or overwrite the value of an existing key."""
         index = self._hash(key)
@@ -50,7 +48,6 @@ class HashTable:
                 entry.value = value
                 return
             entry = entry.next
-        # Not found: add to the front of the chain
         self._buckets[index] = _Entry(key, value, self._buckets[index])
         self._size += 1
         if self.load_factor() > self.MAX_LOAD_FACTOR:
@@ -93,7 +90,6 @@ class HashTable:
         self._buckets = [None] * self._capacity
         self._size = 0
 
-    # ---------- resizing ----------
     def _resize(self, new_capacity):
         old_buckets = self._buckets
         self._capacity = new_capacity
@@ -105,7 +101,6 @@ class HashTable:
                 self.put(entry.key, entry.value)
                 entry = entry.next
 
-    # ---------- iteration ----------
     def items(self):
         for head in self._buckets:
             entry = head
@@ -121,7 +116,6 @@ class HashTable:
         for _, value in self.items():
             yield value
 
-    # ---------- statistics (shown on the Profile screen) ----------
     def load_factor(self):
         return self._size / self._capacity
 
@@ -139,17 +133,6 @@ class HashTable:
             longest = max(longest, length)
         return longest
 
-    def stats(self):
-        used = sum(1 for head in self._buckets if head is not None)
-        return {
-            "keys": self._size,
-            "buckets": self._capacity,
-            "used_buckets": used,
-            "load_factor": round(self.load_factor(), 3),
-            "longest_chain": self.longest_chain(),
-        }
-
-    # ---------- python conveniences ----------
     def __len__(self):
         return self._size
 

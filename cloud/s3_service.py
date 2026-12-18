@@ -55,7 +55,7 @@ def fetch_image(key):
     try:
         response = get_s3_client().get_object(Bucket=settings.s3_bucket, Key=key)
         data = response["Body"].read()
-    except Exception as error:          # network / permissions / missing object
+    except Exception as error:
         log.warning("Could not download %s: %s", key, error)
         return None
     cached.write_bytes(data)

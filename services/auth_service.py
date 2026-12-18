@@ -11,10 +11,6 @@ log = get_logger("auth")
 _current_user = None
 
 
-def current_user():
-    return _current_user
-
-
 def _set_user(user):
     global _current_user
     _current_user = user
@@ -75,7 +71,7 @@ def restore_session():
             if firebase_auth.refresh_session(saved["refresh_token"]) != uid:
                 session_manager.clear()
                 return None
-        except Exception as error:      # offline: keep the file, ask to sign in again
+        except Exception as error:
             log.warning("Could not verify saved session: %s", error)
             return None
     user = user_repository.get_by_uid(uid)

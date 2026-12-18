@@ -44,7 +44,7 @@ def timeline_card(history):
     """history: HistoryLinkedList (oldest event at the head)."""
     rows = []
     node = history.head
-    while node is not None:                      # linked-list traversal
+    while node is not None:
         rows.append(_node_row(node.event, node.next is None))
         node = node.next
 

@@ -15,7 +15,7 @@ class Item:
     contact_info: str
     description: str = ""
     location_detail: str = ""
-    image_key: str = ""          # S3 object key (or local/... when S3 is off)
+    image_key: str = ""
     status: str = "available"
     created_at: Optional[datetime] = None
     finder_name: str = ""

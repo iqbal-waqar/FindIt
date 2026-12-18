@@ -3,7 +3,9 @@ from repositories.db_connection import cursor
 
 _SELECT = """
     SELECT c.*, u.name AS claimer_name, u.email AS claimer_email, u.phone AS claimer_phone,
-           i.title AS item_title, i.status AS item_status
+           i.title AS item_title, i.status AS item_status,
+           i.category AS item_category, i.image_key AS item_image_key,
+           i.location_found AS item_location
     FROM claims c
     JOIN users u ON u.uid = c.claimer_uid
     JOIN items i ON i.item_id = c.item_id

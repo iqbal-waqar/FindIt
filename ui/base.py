@@ -37,7 +37,7 @@ def safe(handler):
 
 
 class Screen:
-    nav_key = ""            # which sidebar entry is highlighted
+    nav_key = ""
 
     def __init__(self, app):
         self.app = app

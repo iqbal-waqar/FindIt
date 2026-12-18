@@ -20,7 +20,7 @@ log = get_logger("matcher")
 
 @dataclass
 class MatchRequest:
-    kind: str        # "item" (new found item) or "alert" (new lost alert)
+    kind: str
     ref_id: int
 
 

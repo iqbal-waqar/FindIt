@@ -29,7 +29,6 @@ class ItemDetailScreen(Screen):
                              lambda e: self.app.navigate(self.back), t.MUTED)
         return ft.Column([ft.Row([back]), self.body], spacing=10, expand=True)
 
-    # ---------- data ----------
     def _fetch(self):
         item = post_service.get_item(self.item_id)
         if item is None:
@@ -53,7 +52,6 @@ class ItemDetailScreen(Screen):
         await self.app.refresh_badges()
         self.page.update()
 
-    # ---------- layout ----------
     def _render(self, data):
         if data is None:
             self.body.content = w.empty_state(
@@ -118,7 +116,6 @@ class ItemDetailScreen(Screen):
                                  item.contact_info, item.finder_email))
         return w.card(ft.Column(parts, spacing=14, tight=True))
 
-    # ---------- visitor (possible owner) ----------
     def _visitor_panel(self, data):
         item, claim = data["item"], data["my_claim"]
         parts = [w.subheading("Is this yours?")]
@@ -188,7 +185,6 @@ class ItemDetailScreen(Screen):
         )
         self.app.open_dialog(dialog)
 
-    # ---------- finder ----------
     def _claim_view(self, claim, label):
         contact_bits = [claim.claimer_email] + ([claim.claimer_phone] if claim.claimer_phone else [])
         return ft.Container(
@@ -249,7 +245,7 @@ class ItemDetailScreen(Screen):
 
     @safe
     async def accept_claim(self, e=None):
-        claim = self.queue.dequeue()            # front of the queue
+        claim = self.queue.dequeue()
         await self.app.io(claim_service.accept_claim, self.user, self.item, claim)
         self.app.toast(f"Accepted {claim.claimer_name}'s claim", "success")
         await self.reload()

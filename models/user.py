@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 @dataclass
 class User:
-    uid: str                 # Firebase user id
+    uid: str
     name: str
     email: str
     photo_url: str = ""

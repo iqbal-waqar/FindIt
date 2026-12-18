@@ -21,7 +21,7 @@ def _to_jpeg_bytes(image, quality):
 def compress_for_upload(path):
     """Read a photo from disk and return compressed JPEG bytes."""
     with Image.open(path) as image:
-        image = ImageOps.exif_transpose(image)      # respect phone rotation
+        image = ImageOps.exif_transpose(image)
         image.thumbnail((UPLOAD_MAX_SIDE, UPLOAD_MAX_SIDE))
         return _to_jpeg_bytes(image, UPLOAD_QUALITY)
 
