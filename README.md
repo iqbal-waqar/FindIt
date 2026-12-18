@@ -94,6 +94,23 @@ stores it in S3 (or `local_uploads/`) and writes the credits to
 python main.py
 ```
 
+## Android APK
+
+Every push to `main` runs the **Build Android APK** workflow (`.github/workflows/build-apk.yml`),
+which packages the app with `flet build apk` and attaches `FindIt.apk` to the
+[apk release](../../releases/tag/apk) and to the workflow run's artifacts.
+
+The APK needs the same `.env` values as the desktop app. Put the whole content of
+your `.env` into a repository secret named `FINDIT_ENV` (Settings > Secrets and
+variables > Actions). Use `AUTH_DEV_MODE=true` for the phone: Google sign-in uses a
+desktop browser flow that does not run on Android.
+
+To build locally instead (needs Flutter, the Android SDK and JDK 17):
+
+```bash
+flet build apk --include .env
+```
+
 ## 5. Tests
 
 ```bash

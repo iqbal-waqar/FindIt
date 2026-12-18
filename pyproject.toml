@@ -1,0 +1,31 @@
+[project]
+name = "findit"
+version = "1.0.0"
+description = "FindIt - Smart Lost & Found System"
+requires-python = ">=3.10"
+dependencies = [
+  "flet==1.1.4",
+  "Pillow>=10.1.0",
+  "mysql-connector-python>=8.4.0",
+  "boto3>=1.34.0",
+  "requests>=2.31.0",
+  "google-auth-oauthlib>=1.2.0",
+  "python-dotenv>=1.0.0",
+  "certifi",
+]
+
+[tool.flet]
+org = "com.findit"
+product = "FindIt"
+company = "FindIt"
+copyright = "FindIt"
+splash.color = "#FFFFFF"
+splash.dark_color = "#074440"
+
+[tool.flet.app]
+module = "main"
+exclude = ["tests", "docs", "scripts", "database/seed_images.py", "assets/logo/make_logo.py", "logs", "local_uploads", "venv", "build"]
+
+[tool.flet.android]
+adaptive_icon_background = "#0F766E"
+permissions = ["android.permission.INTERNET", "android.permission.READ_MEDIA_IMAGES"]
